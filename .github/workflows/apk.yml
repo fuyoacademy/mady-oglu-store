@@ -39,7 +39,12 @@ jobs:
           from PIL import Image
           m=json.load(open('m.json'))
           src=[i['src'] for i in m['icons'] if i['sizes']=='512x512'][0]
-          im=Image.open(io.BytesIO(base64.b64decode(src.split(',')[1]))).convert('RGB')
+          if src.startswith('data:'):
+              im=Image.open(io.BytesIO(base64.b64decode(src.split(',',1)[1]))).convert('RGB')
+          else:
+              import urllib.request
+              u=src if src.startswith('http') else 'https://madyoglu.yakutmedia.com/'+src.lstrip('./')
+              im=Image.open(io.BytesIO(urllib.request.urlopen(u).read())).convert('RGB')
           res='app/android/app/src/main/res'
           shutil.rmtree(res+'/mipmap-anydpi-v26',ignore_errors=True)
           for d,s in (('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)):
