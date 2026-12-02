@@ -27,7 +27,7 @@ jobs:
           <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;text-align:center;padding:40px;direction:rtl"><h2>ماضي أوغلو</h2><p>يلزم اتصال بالإنترنت لفتح المتجر.</p><button onclick="location.href='https://madyoglu.yakutmedia.com/'">إعادة المحاولة</button></body>
           HTML
           cat > capacitor.config.json <<'JSON'
-          {"appId":"com.madyoglu.store","appName":"ماضي أوغلو","webDir":"www","server":{"url":"https://madyoglu.yakutmedia.com","androidScheme":"https"}}
+          {"appId":"com.madyoglu.store","appName":"Mady Oglu","webDir":"www","server":{"url":"https://madyoglu.yakutmedia.com","androidScheme":"https"}}
           JSON
           npx cap add android
       - name: Launcher icon
