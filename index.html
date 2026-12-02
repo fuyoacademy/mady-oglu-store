@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ماضي أوغلو للمواد الغذائية | متجر</title>
+<meta name="description" content="تمور فاخرة وسمنة حبيبة وملوخية السلطان وعصائر لانوفا. اطلب عبر واتساب.">
+<style>
+:root{--g:#1f6b3a;--gd:#154d29;--y:#f2b705;--bg:#f6f4ee;--t:#1b2b21}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--t);padding-bottom:90px}
+header{position:sticky;top:0;background:var(--bg);z-index:10;padding:12px 14px 8px;box-shadow:0 1px 0 #0001}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--g);color:var(--y);display:grid;place-items:center;font-weight:800;font-size:22px}
+.brand b{display:block;font-size:17px}.brand small{color:#5b6b60;font-size:12px}
+.cartbtn{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}
+.cartbtn span{background:var(--y);color:#222;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-weight:700;font-size:13px}
+#q{width:100%;margin-top:10px;padding:12px 14px;border:1px solid #d9d5c7;border-radius:12px;font-size:15px;background:#fff}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.cats button{white-space:nowrap;border:1px solid #d9d5c7;background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer}
+.cats button.on{background:var(--t);color:#fff;border-color:var(--t)}
+.hero{margin:14px;background:var(--g);color:#fff;border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:-30px;bottom:-40px;width:130px;height:130px;border-radius:50%;background:var(--y);opacity:.9}
+.hero h1{font-size:22px;line-height:1.4;position:relative;z-index:1}.hero p{margin-top:8px;font-size:14px;opacity:.92;position:relative;z-index:1}
+.hero .chip{display:inline-block;margin-top:12px;background:#ffffff26;border-radius:12px;padding:8px 12px;font-size:13px;position:relative;z-index:1}
+h2{font-size:18px;margin:18px 14px 8px;display:flex;justify-content:space-between;align-items:baseline}h2 small{font-weight:400;color:#6b7a70;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 14px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:16px;border:1px solid #e6e1d2;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:104px;display:grid;place-items:center;font-size:52px;background:linear-gradient(135deg,#f3ead2,#fbf7ea);position:relative}
+.tag{position:absolute;top:8px;right:8px;background:var(--y);border-radius:8px;font-size:11px;font-weight:700;padding:3px 7px}
+.info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info b{font-size:15px}.info small{color:#6b7a70;font-size:12px}
+select{padding:7px;border:1px solid #d9d5c7;border-radius:10px;background:#fff;font-size:13px;width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:6px}
+.price{font-weight:800;font-size:15px}.ask{font-size:12px;color:#7a6a1a;font-weight:600}
+.add{width:38px;height:38px;border-radius:11px;border:0;background:var(--g);color:#fff;font-size:22px;cursor:pointer}
+.wa{position:fixed;left:14px;bottom:16px;width:54px;height:54px;border-radius:50%;background:#1fa855;color:#fff;display:grid;place-items:center;font-size:26px;text-decoration:none;box-shadow:0 4px 14px #0004;z-index:20}
+footer{margin:28px 14px;font-size:13px;color:#5b6b60;line-height:1.8}
+.sheet{position:fixed;inset:0;background:#0006;display:none;z-index:30}.sheet.on{display:block}
+.panel{position:absolute;bottom:0;left:0;right:0;max-height:92vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:18px;max-width:620px;margin:auto}
+.panel h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between}
+.x{border:0;background:#eee;border-radius:50%;width:32px;height:32px;font-size:16px}
+.line{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}.line div:first-child{flex:1}.line small{display:block;color:#6b7a70}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:30px;height:30px;border-radius:9px;border:1px solid #d9d5c7;background:#fff;font-size:16px}
+.f{display:flex;flex-direction:column;gap:8px;margin-top:12px}.f input,.f textarea{padding:12px;border:1px solid #d9d5c7;border-radius:12px;font-size:15px;font-family:inherit}
+.send{margin-top:12px;display:block;text-align:center;background:#1fa855;color:#fff;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;width:100%;cursor:pointer}
+.note{font-size:12px;color:#6b7a70;margin-top:8px;line-height:1.6}.tot{display:flex;justify-content:space-between;font-weight:800;margin-top:12px}
+.empty{padding:30px;text-align:center;color:#6b7a70}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand"><div class="logo">م</div><div><b id="sn"></b><small>تمور ومواد غذائية من إسطنبول</small></div></div>
+  <button class="cartbtn" onclick="openCart()">🛒 <span id="cc">0</span></button>
+ </div>
+ <input id="q" type="search" placeholder="ابحث عن منتج" oninput="render()">
+ <div class="cats" id="cats"></div>
+</header>
+<section class="hero">
+ <h1>أصالة في كل تمرة،<br>وحلاوة تكمّل اللّمّة</h1>
+ <p>تمور المدينة والقصيم، سمنة حبيبة، ملوخية السلطان وعصائر لانوفا.</p>
+ <div class="chip">اطلب الآن وأكمل الطلب عبر واتساب</div>
+</section>
+<div id="list"></div>
+<footer>
+ <b id="fn"></b><br>
+ الجملة والتجزئة · Başakşehir, İstanbul<br>
+ واتساب وهاتف: <a href="tel:+905519955645" dir="ltr">+90 551 995 56 45</a><br>
+ الأسعار والتوفر وطريقة التوصيل تُؤكَّد معك على واتساب قبل أي دفع.
+</footer>
+<a class="wa" id="wafab" target="_blank" rel="noopener">💬</a>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeCart()">
+ <div class="panel">
+  <h3><span>سلة الطلب</span><button class="x" onclick="closeCart()">✕</button></h3>
+  <div id="lines"></div>
+  <div class="tot" id="tot"></div>
+  <div class="f" id="form">
+   <input id="nm" placeholder="الاسم">
+   <input id="ph" placeholder="رقم الجوال (اختياري)" inputmode="tel">
+   <input id="ad" placeholder="المدينة / الحي">
+   <textarea id="nt" rows="2" placeholder="ملاحظات (اختياري)"></textarea>
+  </div>
+  <button class="send" onclick="sendWA()">إرسال الطلب عبر واتساب</button>
+  <p class="note">لا يتم أي دفع في الموقع. يصلك رد على واتساب بتأكيد الأسعار والتوصيل.</p>
+ </div>
+</div>
+
+<script>
+/* ===== إعدادات سهلة التعديل ===== */
+const STORE_AR="ماضي أوغلو للمواد الغذائية";
+const WHATSAPP="905519955645";           // الرقم المعتمد للإعلانات
+const SIZES_DATES=["700 جم","3 كجم","5 كجم"];
+/* price: السعر بالليرة التركية للحجم، وإذا غاب يظهر "السعر عند الطلب" */
+const PRODUCTS=[
+ {id:"saqai",cat:"تمور",emoji:"🌴",name:"تمر صقعي",sub:"تمور ماضي أوغلو",sizes:{"3 كجم":1500,"700 جم":null,"5 كجم":null},tag:"الأكثر طلبًا"},
+ {id:"sukkari",cat:"تمور",emoji:"🌴",name:"تمر سكري",sub:"تمور ماضي أوغلو",sizes:{"700 جم":null,"3 كجم":null,"5 كجم":null}},
+ {id:"mabroom",cat:"تمور",emoji:"🌴",name:"تمر مبروم",sub:"تمور ماضي أوغلو",sizes:{"700 جم":null,"3 كجم":null,"5 كجم":null}},
+ {id:"medjool",cat:"تمور",emoji:"🌴",name:"تمر مجدول",sub:"تمور ماضي أوغلو",sizes:{"700 جم":null,"3 كجم":null,"5 كجم":null}},
+ {id:"safawi",cat:"تمور",emoji:"🌴",name:"تمر صفاوي",sub:"تمور ماضي أوغلو",sizes:{"700 جم":null,"3 كجم":null,"5 كجم":null}},
+ {id:"khudri",cat:"تمور",emoji:"🌴",name:"تمر خضري",sub:"تمور ماضي أوغلو",sizes:{"700 جم":null,"3 كجم":null,"5 كجم":null}},
+ {id:"ghee",cat:"سمن وملوخية",emoji:"🧈",name:"سمنة حبيبة",sub:"ماضي أوغلو",sizes:{"حسب المتاح":null}},
+ {id:"molo",cat:"سمن وملوخية",emoji:"🥬",name:"ملوخية السلطان اليابسة",sub:"ماضي أوغلو",sizes:{"حسب المتاح":null}},
+ {id:"mango",cat:"عصائر لانوفا",emoji:"🥭",name:"عصير لانوفا مانجو",sub:"Lanova",sizes:{"حسب المتاح":null}},
+ {id:"guava",cat:"عصائر لانوفا",emoji:"🍈",name:"عصير لانوفا جوافة",sub:"Lanova",sizes:{"حسب المتاح":null}},
+ {id:"cocktail",cat:"عصائر لانوفا",emoji:"🍹",name:"عصير لانوفا كوكتيل",sub:"Lanova",sizes:{"حسب المتاح":null}}
+];
+/* ================================== */
+const $=s=>document.querySelector(s);
+let cat="الكل", cart=JSON.parse(localStorage.getItem("mady_cart")||"[]");
+const fmt=n=>n.toLocaleString("en-US")+" ₺";
+$("#sn").textContent=STORE_AR;$("#fn").textContent=STORE_AR;
+$("#wafab").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("السلام عليكم، أريد الاستفسار عن منتجاتكم");
+function cats(){const c=["الكل",...new Set(PRODUCTS.map(p=>p.cat))];$("#cats").innerHTML=c.map(x=>`<button class="${x===cat?"on":""}" onclick="cat='${x}';cats();render()">${x}</button>`).join("")}
+function render(){
+ const q=$("#q").value.trim();let items=PRODUCTS.filter(p=>(cat==="الكل"||p.cat===cat)&&(!q||p.name.includes(q)||p.sub.includes(q)));
+ const groups=[...new Set(items.map(p=>p.cat))];
+ $("#list").innerHTML=items.length?groups.map(g=>{const ps=items.filter(p=>p.cat===g);return `<h2>${g}<small>${ps.length} منتج</small></h2><div class="grid">`+ps.map(card).join("")+`</div>`}).join(""):'<div class="empty">لا توجد نتائج</div>';
+}
+function card(p){const keys=Object.keys(p.sizes);
+ return `<div class="card"><div class="pic">${p.emoji}${p.tag?`<span class="tag">${p.tag}</span>`:""}</div><div class="info"><b>${p.name}</b><small>${p.sub}</small>
+ <select id="s-${p.id}" onchange="pr('${p.id}')">${keys.map(k=>`<option>${k}</option>`).join("")}</select>
+ <div class="row"><div id="p-${p.id}"></div><button class="add" onclick="add('${p.id}')">+</button></div></div></div>`}
+function price(id){const p=PRODUCTS.find(x=>x.id===id);const s=$("#s-"+id).value;return p.sizes[s]}
+function pr(id){const v=price(id);$("#p-"+id).innerHTML=v?`<span class="price">${fmt(v)}</span>`:`<span class="ask">السعر عند الطلب</span>`}
+function afterRender(){PRODUCTS.forEach(p=>{if($("#s-"+p.id))pr(p.id)})}
+const _r=render;render=function(){_r();afterRender()};
+function save(){localStorage.setItem("mady_cart",JSON.stringify(cart));$("#cc").textContent=cart.reduce((a,b)=>a+b.q,0)}
+function add(id){const p=PRODUCTS.find(x=>x.id===id),s=$("#s-"+id).value;const k=id+"|"+s;const l=cart.find(x=>x.k===k);if(l)l.q++;else cart.push({k,id,s,q:1});save();const b=event.target;b.textContent="✓";setTimeout(()=>b.textContent="+",600)}
+function chg(k,d){const l=cart.find(x=>x.k===k);l.q+=d;if(l.q<=0)cart=cart.filter(x=>x.k!==k);save();drawCart()}
+function total(){let t=0,unk=0;cart.forEach(l=>{const v=PRODUCTS.find(p=>p.id===l.id).sizes[l.s];if(v)t+=v*l.q;else unk++});return{t,unk}}
+function drawCart(){
+ $("#lines").innerHTML=cart.length?cart.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);const v=p.sizes[l.s];return `<div class="line"><div><b>${p.name}</b><small>${l.s} · ${v?fmt(v):"السعر عند الطلب"}</small></div><div class="qty"><button onclick="chg('${l.k}',-1)">−</button><b>${l.q}</b><button onclick="chg('${l.k}',1)">+</button></div></div>`}).join(""):'<div class="empty">السلة فاضية</div>';
+ const {t,unk}=total();$("#tot").innerHTML=cart.length?`<span>المجموع المعروف</span><span>${fmt(t)}${unk?" + أصناف بسعر عند الطلب":""}</span>`:"";
+ $("#form").style.display=$(".send").style.display=cart.length?"":"none"}
+function openCart(){drawCart();$("#sheet").classList.add("on")}
+function closeCart(){$("#sheet").classList.remove("on")}
+function sendWA(){
+ if(!cart.length)return;
+ const L=cart.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);const v=p.sizes[l.s];return `• ${p.name} (${l.s}) × ${l.q}${v?" - "+fmt(v*l.q):""}`}).join("\n");
+ const {t,unk}=total();
+ const msg=`طلب جديد من المتجر\n${L}\n\nالمجموع المعروف: ${fmt(t)}${unk?" + أصناف تحتاج تأكيد السعر":""}\nالاسم: ${$("#nm").value||"-"}\nالجوال: ${$("#ph").value||"-"}\nالعنوان: ${$("#ad").value||"-"}\nملاحظات: ${$("#nt").value||"-"}`;
+ window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+}
+cats();render();save();
+</script>
+</body>
+</html>
