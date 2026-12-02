@@ -36,7 +36,7 @@ jobs:
           curl -sL https://madyoglu.yakutmedia.com/manifest.json -o m.json
           python3 - <<'PY'
           import json,base64,io,os,shutil
-          from PIL import Image
+          from PIL import Image, ImageDraw
           m=json.load(open('m.json'))
           src=[i['src'] for i in m['icons'] if i['sizes']=='512x512'][0]
           if src.startswith('data:'):
@@ -45,12 +45,29 @@ jobs:
               import urllib.request
               u=src if src.startswith('http') else 'https://madyoglu.yakutmedia.com/'+src.lstrip('./')
               im=Image.open(io.BytesIO(urllib.request.urlopen(u).read())).convert('RGB')
+          small=list(im.resize((64,64)).getdata())
+          g=[p for p in small if p[1]>p[0]+15 and p[1]>p[2]+10 and p[1]>50]
+          g.sort()
+          bg=g[len(g)//2] if g else (13,82,51)
+          hexbg='#%02x%02x%02x'%bg
           res='app/android/app/src/main/res'
-          shutil.rmtree(res+'/mipmap-anydpi-v26',ignore_errors=True)
+          os.makedirs(res+'/mipmap-anydpi-v26',exist_ok=True)
+          xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n'
+          for n in ('ic_launcher','ic_launcher_round'):
+              open(f'{res}/mipmap-anydpi-v26/{n}.xml','w').write(xml)
+          os.makedirs(res+'/values',exist_ok=True)
+          open(res+'/values/ic_launcher_background.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n'%hexbg)
           for d,s in (('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)):
               p=f'{res}/mipmap-{d}'
-              for n in ('ic_launcher','ic_launcher_round','ic_launcher_foreground'):
-                  im.resize((s,s)).save(f'{p}/{n}.png')
+              os.makedirs(p,exist_ok=True)
+              im.resize((s,s),Image.LANCZOS).save(f'{p}/ic_launcher.png')
+              fg=s*9//4
+              im.resize((fg,fg),Image.LANCZOS).save(f'{p}/ic_launcher_foreground.png')
+              mask=Image.new('L',(s,s),0)
+              ImageDraw.Draw(mask).ellipse((0,0,s-1,s-1),fill=255)
+              rnd=im.resize((s,s),Image.LANCZOS).convert('RGBA')
+              rnd.putalpha(mask)
+              rnd.save(f'{p}/ic_launcher_round.png')
           PY
       - name: Build
         working-directory: app/android
