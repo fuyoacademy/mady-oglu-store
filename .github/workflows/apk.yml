@@ -1,4 +1,4 @@
-# rebuilt 2026-12-03c release signing per app
+# rebuilt 2026-12-04 new store url; release signing per app
 name: Build APK
 on:
   workflow_dispatch:
@@ -34,10 +34,10 @@ jobs:
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           mkdir www
           cat > www/index.html <<'HTML'
-          <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;text-align:center;padding:40px;direction:rtl"><h2>ماضي أوغلو</h2><p>يلزم اتصال بالإنترنت لفتح المتجر.</p><button onclick="location.href='https://madyoglu.yakutmedia.com/'">إعادة المحاولة</button></body>
+          <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;text-align:center;padding:40px;direction:rtl"><h2>ماضي أوغلو</h2><p>يلزم اتصال بالإنترنت لفتح المتجر.</p><button onclick="location.href='https://yakutmedia.com/madyoglu/'">إعادة المحاولة</button></body>
           HTML
           cat > capacitor.config.json <<'JSON'
-          {"appId":"com.madyoglu.store","appName":"Mady Oglu","webDir":"www","server":{"url":"https://madyoglu.yakutmedia.com","androidScheme":"https"}}
+          {"appId":"com.madyoglu.store","appName":"Mady Oglu","webDir":"www","server":{"url":"https://yakutmedia.com/madyoglu/","androidScheme":"https"}}
           JSON
           npx cap add android
           sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/' android/app/build.gradle
@@ -64,7 +64,7 @@ jobs:
       - name: Launcher icon
         run: |
           pip install pillow
-          curl -sL https://madyoglu.yakutmedia.com/manifest.json -o m.json
+          curl -sL https://yakutmedia.com/madyoglu/manifest.json -o m.json
           python3 - <<'PY'
           import json,base64,io,os,shutil
           from PIL import Image, ImageDraw
@@ -74,7 +74,7 @@ jobs:
               im=Image.open(io.BytesIO(base64.b64decode(src.split(',',1)[1]))).convert('RGB')
           else:
               import urllib.request
-              u=src if src.startswith('http') else 'https://madyoglu.yakutmedia.com/'+src.lstrip('./')
+              u=src if src.startswith('http') else 'https://yakutmedia.com/madyoglu/'+src.lstrip('./')
               im=Image.open(io.BytesIO(urllib.request.urlopen(u).read())).convert('RGB')
           small=list(im.resize((64,64)).getdata())
           g=[p for p in small if p[1]>p[0]+15 and p[1]>p[2]+10 and p[1]>50]
