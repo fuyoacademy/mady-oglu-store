@@ -22,25 +22,30 @@ const AVAIL_PRODUCT_NAMES = {
   guava: { ar: "عصير جوافة لانوفا", en: "Lanova Guava juice", tr: "Lanova Guava suyu" },
   cocktail: { ar: "عصير كوكتيل فواكه لانوفا", en: "Lanova Fruit cocktail", tr: "Lanova Kokteyl" }
 };
-const AVAIL = [
-  { item: "sukkari", city: "إسطنبول", method: "delivery", confirmedAt: "2026-12-15" },
-  { item: "safawi", city: "إسطنبول", method: "delivery", confirmedAt: "2026-12-14" },
-  { item: "ajwa", city: "إسطنبول", method: "delivery", confirmedAt: "2026-12-16" },
-  { item: "molo", city: "إسطنبول", method: "delivery", confirmedAt: "2026-12-16" },
-  { item: "ghee", city: "إسطنبول", method: "delivery", confirmedAt: "2026-12-13" },
-  { item: "mango", city: "إسطنبول", method: "delivery", confirmedAt: "2026-11-24" },
-  { item: "guava", city: "إسطنبول", method: "delivery", confirmedAt: "2026-12-12" },
-  { item: "cocktail", city: "إسطنبول", method: "delivery", confirmedAt: "2026-12-11" },
-  { item: "sukkari", city: "أنقرة", method: "shipping", confirmedAt: "2026-12-14" },
-  { item: "ajwa", city: "أنقرة", method: "shipping", confirmedAt: "2026-12-14" },
-  { item: "molo", city: "أنقرة", method: "shipping", confirmedAt: "2026-12-10" },
-  { item: "mango", city: "أنقرة", method: "shipping", confirmedAt: "2026-12-13" },
-  { item: "guava", city: "أنقرة", method: "shipping", confirmedAt: "2026-12-13" },
-  { item: "sukkari", city: "إزمير", method: "shipping", confirmedAt: "2026-12-09" },
-  { item: "molo", city: "إزمير", method: "shipping", confirmedAt: "2026-12-09" },
-  { item: "ghee", city: "بورصة", method: "pickup", confirmedAt: "2026-12-15" },
-  { item: "sukkari", city: "أنطاليا", method: "shipping", confirmedAt: "2026-12-02" },
-  { item: "molo", city: "قونية", method: "pickup", confirmedAt: "2026-12-16" }
+/* الجدول الحقيقي فاضي لحد ما مسؤول مبيعات يأكّد صنفًا في مدينة بتاريخ ومصدر.
+   أي صف من غير source أو أقدم من AVAIL_FRESH_DAYS يوم = «اسأل عن التوفّر» في المتجر. */
+const AVAIL = [];
+
+/* بيانات تجريبية للاختبار المحلي فقط — ما بتتحمّلش في المتجر ولا في الصفحة العامة. */
+const SAMPLE_AVAIL = [
+  { item: "sukkari", city: "إسطنبول", method: "delivery", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-15" },
+  { item: "safawi", city: "إسطنبول", method: "delivery", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-14" },
+  { item: "ajwa", city: "إسطنبول", method: "delivery", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-16" },
+  { item: "molo", city: "إسطنبول", method: "delivery", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-16" },
+  { item: "ghee", city: "إسطنبول", method: "delivery", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-13" },
+  { item: "mango", city: "إسطنبول", method: "delivery", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-11-24" },
+  { item: "guava", city: "إسطنبول", method: "delivery", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-12" },
+  { item: "cocktail", city: "إسطنبول", method: "delivery", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-11" },
+  { item: "sukkari", city: "أنقرة", method: "shipping", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-14" },
+  { item: "ajwa", city: "أنقرة", method: "shipping", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-14" },
+  { item: "molo", city: "أنقرة", method: "shipping", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-10" },
+  { item: "mango", city: "أنقرة", method: "shipping", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-13" },
+  { item: "guava", city: "أنقرة", method: "shipping", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-13" },
+  { item: "sukkari", city: "إزمير", method: "shipping", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-09" },
+  { item: "molo", city: "إزمير", method: "shipping", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-09" },
+  { item: "ghee", city: "بورصة", method: "pickup", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-15" },
+  { item: "sukkari", city: "أنطاليا", method: "shipping", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-02" },
+  { item: "molo", city: "قونية", method: "pickup", source: "بيانات تجريبية — للاختبار بس", confirmedAt: "2026-12-16" }
 ];
 function availDays(row, today) {
   const t = Date.parse(row && row.confirmedAt ? row.confirmedAt : "");
@@ -49,10 +54,12 @@ function availDays(row, today) {
   return Math.floor((now - t) / 86400000);
 }
 /* يرجع { state: 'ok'|'ask', method, confirmedAt, days } — row مش موجودة = اسأل عن التوفّر */
-function availStatus(itemId, city, today) {
-  const row = AVAIL.find((r) => r.item === itemId && r.city === city);
-  if (!row) return { state: "ask", method: "", confirmedAt: "", days: Infinity };
+function availStatus(itemId, city, today, table) {
+  const rows = table || AVAIL;
+  const row = rows.find((r) => r.item === itemId && r.city === city);
+  if (!row) return { state: "ask", method: "", confirmedAt: "", days: Infinity, reason: "no-row" };
+  if (!row.source || !String(row.source).trim()) return { state: "ask", method: row.method, confirmedAt: row.confirmedAt, days: availDays(row, today), reason: "no-source" };
   const days = availDays(row, today);
-  return { state: days <= AVAIL_FRESH_DAYS ? "ok" : "ask", method: row.method, confirmedAt: row.confirmedAt, days };
+  return { state: days <= AVAIL_FRESH_DAYS ? "ok" : "ask", method: row.method, confirmedAt: row.confirmedAt, days, reason: days <= AVAIL_FRESH_DAYS ? "fresh" : "stale" };
 }
-if (typeof module !== "undefined" && module.exports) module.exports = { AVAIL_FRESH_DAYS, CITIES, DELIVERY_METHODS, AVAIL_PRODUCT_NAMES, AVAIL, availDays, availStatus };
+if (typeof module !== "undefined" && module.exports) module.exports = { SAMPLE_AVAIL, AVAIL_FRESH_DAYS, CITIES, DELIVERY_METHODS, AVAIL_PRODUCT_NAMES, AVAIL, availDays, availStatus };

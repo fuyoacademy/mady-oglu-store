@@ -29,13 +29,13 @@ a.back{color:var(--green);font-size:13px}
 <body>
 <header>
   <h1>جدول توفّر الأصناف</h1>
-  <p>صنف / مدينة / طريقة التسليم / آخر تأكيد — والتأكيد الأقدم من <span id="win">14</span> يومًا يبقى «اسأل عن التوفّر» بدل وعد بالشحن. الصفحة دي مصدر قائمة مراجعة الإعلانات.</p>
+  <p>صنف / مدينة / طريقة التسليم / آخر تأكيد — والتأكيد الأقدم من <span id="win">14</span> يومًا يبقى «اسأل عن التوفّر» بدل وعد بالشحن. الصفحة دي مصدر قائمة مراجعة الإعلانات: مفيش صف بيتحسب «متوفر» غير لما يبقى له مصدر تأكيد مكتوب.</p>
 </header>
 <main>
   <div class="bar" id="bar"></div>
   <p class="count" id="count"></p>
   <table>
-    <thead><tr><th>الصنف</th><th>المدينة</th><th>طريقة التسليم</th><th>آخر تأكيد</th><th>الحالة</th></tr></thead>
+    <thead><tr><th>الصنف</th><th>المدينة</th><th>طريقة التسليم</th><th>آخر تأكيد</th><th>المصدر</th><th>الحالة</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <p style="margin-top:14px"><a class="back" href="./">← رجوع للمتجر</a></p>
@@ -51,12 +51,17 @@ function render() {
   const rows = AVAIL.filter((r) => cityFilter === 'الكل' || r.city === cityFilter)
     .map((r) => ({ r, st: availStatus(r.item, r.city) }))
     .sort((a, b) => a.r.city.localeCompare(b.r.city, 'ar') || a.r.item.localeCompare(b.r.item));
+  if (!rows.length) {
+    document.getElementById('rows').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:22px">مفيش أي صف مؤكد لسه. لحد ما مسؤول المبيعات يسجّل تأكيد صنف في مدينة، كل الأصناف في المتجر بتظهر «اسأل عن التوفّر».</td></tr>';
+    document.getElementById('count').textContent = '٠ صف مؤكد — كل الأصناف بتظهر «اسأل عن التوفّر»';
+    return;
+  }
   document.getElementById('rows').innerHTML = rows.map(({ r, st }) => {
     const name = (AVAIL_PRODUCT_NAMES[r.item] || { ar: r.item }).ar;
     const method = (DELIVERY_METHODS[r.method] || { ar: r.method }).ar;
     const ok = st.state === 'ok';
     const age = Number.isFinite(st.days) ? `${st.days} يوم` : '—';
-    return `<tr class="${ok ? '' : 'stale'}"><td>${name}</td><td>${r.city}</td><td>${method}</td><td>${r.confirmedAt} <small>(${age})</small></td><td><span class="chip ${ok ? 'ok' : 'ask'}">${ok ? 'متوفر' : 'اسأل عن التوفّر'}</span></td></tr>`;
+    return `<tr class="${ok ? '' : 'stale'}"><td>${name}</td><td>${r.city}</td><td>${method}</td><td>${r.confirmedAt} <small>(${age})</small></td><td>${r.source || '<span class="chip ask">بدون مصدر</span>'}</td><td><span class="chip ${ok ? 'ok' : 'ask'}">${ok ? 'متوفر' : 'اسأل عن التوفّر'}</span></td></tr>`;
   }).join('');
   const stale = rows.filter((x) => x.st.state !== 'ok').length;
   document.getElementById('count').textContent = `${rows.length} صف — ${stale} محتاج تأكيد جديد`;
