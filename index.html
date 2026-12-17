@@ -53,6 +53,10 @@ footer{margin:26px 14px;font-size:13px;color:#5b6b60;line-height:1.9;text-align:
 .note{font-size:12px;color:#6b7a70;margin-top:8px;line-height:1.6}.tot{display:flex;justify-content:space-between;font-weight:800;margin-top:12px}
 .empty{padding:30px;text-align:center;color:#6b7a70}
 .lg{display:flex;gap:2px;background:rgba(255,255,255,.14);border-radius:999px;padding:2px}.lg button{border:0;background:none;color:#fff;font:700 11px inherit;font-family:inherit;padding:5px 8px;border-radius:999px;cursor:pointer}.lg button.on{background:#f5b400;color:#14391f}
+.avail{font-size:12px;line-height:1.5;margin:4px 0 2px;font-weight:700}
+.avail.ok{color:#0d6b3f}
+.avail.ask{color:#a85f00}
+.avail small{display:block;font-weight:500;opacity:.8}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d5233"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mady Oglu"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <style>#inst{display:none;position:fixed;bottom:14px;left:12px;right:12px;max-width:736px;margin:auto;z-index:50;background:#063f25;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:12px 14px;font-size:14px;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 16px #0005}#inst button{border:0;border-radius:99px;padding:9px 16px;font-weight:700;cursor:pointer;background:#f2b705;color:#2a2200}#inst .x{background:none;color:#fff;padding:6px}</style>
@@ -91,6 +95,7 @@ footer{margin:26px 14px;font-size:13px;color:#5b6b60;line-height:1.9;text-align:
  Başakşehir, İstanbul<br>
  <span data-i="wtel"></span> <a href="tel:+905519955645" dir="ltr" style="unicode-bidi:isolate;display:inline-block;direction:ltr">+90 551 995 56 45</a><br>
  <span data-i="foot"></span>
+ <p style="margin-top:10px"><a href="availability.html" style="color:inherit;text-decoration:underline" data-i="availLink"></a></p>
 </footer>
 <a class="wa" id="wafab" target="_blank" rel="noopener"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.2.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
 
@@ -102,6 +107,7 @@ footer{margin:26px 14px;font-size:13px;color:#5b6b60;line-height:1.9;text-align:
   <div class="f" id="form">
    <input id="nm" data-ph="nm">
    <input id="ph" data-ph="ph" inputmode="tel">
+   <select id="city" aria-label="city"></select>
    <input id="ad" data-ph="ad">
    <textarea id="nt" rows="2" data-ph="nt"></textarea>
   </div>
@@ -136,6 +142,10 @@ const PRODUCTS=[
 /* ================================== */
 const $=s=>document.querySelector(s);
 let cat="الكل", cart=JSON.parse(localStorage.getItem("mady_cart")||"[]");
+let city=localStorage.getItem("mady_city")||CITIES[0];
+function setCity(c){city=c;localStorage.setItem("mady_city",c);render();drawCart()}
+const methodLabel=m=>{const x=DELIVERY_METHODS[m];return x?(x[lang]||x.ar):""};
+const availTxt=(id)=>{const st=availStatus(id,city);return st.state==="ok"?{cls:"ok",txt:tt("availOk").replace("{m}",methodLabel(st.method)),sub:tt("availOn").replace("{d}",st.confirmedAt)}:{cls:"ask",txt:tt("availAsk"),sub:""}};
 const fmt=n=>"₺"+n.toLocaleString("en-US");
 const wa=t=>"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(t);
 
@@ -156,6 +166,7 @@ function applyL(){
  $("#tagl").textContent=tt("tag");
  document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=tt(e.dataset.i));
  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=tt(e.dataset.ph));
+ const cs=$("#city");if(cs){cs.innerHTML=CITIES.map(c=>`<option${c===city?" selected":""}>${c}</option>`).join("");cs.onchange=e=>setCity(e.target.value)}
  [...$("#lg").children].forEach((b,i)=>b.classList.toggle("on",["ar","en","tr"][i]===lang));
  $("#fn").textContent=tt("tag");
  $("#wafab").href=wa(tt("hi"));$("#cta").href=wa(tt("hi2"));
@@ -172,6 +183,7 @@ function render(){
 function card(p){const keys=Object.keys(p.sizes);
  return `<div class="card"><img src="${IM[p.img]}" alt="${pn(p)}" loading="lazy" decoding="async"><div class="info"><b>${pn(p)}</b>
  ${keys.length>1?`<select id="s-${p.id}" onchange="pr('${p.id}')">${keys.map(k=>`<option value="${k}">${sn(k)}</option>`).join("")}</select>`:`<small>${sn(keys[0])}</small><select id="s-${p.id}" style="display:none"><option value="${keys[0]}">${keys[0]}</option></select>`}
+ ${(()=>{const a=availTxt(p.id);return `<div class="avail ${a.cls}" data-avail="${p.id}">${a.txt}${a.sub?`<small>${a.sub}</small>`:""}</div>`})()}
  <div class="row"><div id="p-${p.id}"></div><button class="add" onclick="add('${p.id}',this)">${tt("add")}</button></div></div></div>`}
 function pr(id){const p=PRODUCTS.find(x=>x.id===id);const v=p.sizes[$("#s-"+id).value];$("#p-"+id).innerHTML=v?`<span class="price">${fmt(v)}</span>`:`<span class="ask">${tt("ask")}</span>`}
 function save(){localStorage.setItem("mady_cart",JSON.stringify(cart));$("#cc").textContent=cart.reduce((a,b)=>a+b.q,0)}
@@ -215,9 +227,10 @@ function sendWholesale(){
 }
 function sendWA(){
  if(!cart.length)return;
- const L=cart.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id),v=val(l);return `• ${pn(p)} (${sn(l.s)}) × ${l.q}${v?" - "+fmt(v*l.q):""}`}).join("\n");
+ const stale=cart.filter(l=>availStatus(l.id,city).state!=="ok");
+ const L=cart.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id),v=val(l);const st=availStatus(l.id,city);return `• ${pn(p)} (${sn(l.s)}) × ${l.q}${v?" - "+fmt(v*l.q):""}${st.state!=="ok"?" — "+tt("availTag"):""}`}).join("\n");
  const {t,u}=total();
- window.open(wa(`${tt("o_new")}\n${L}\n\n${tt("o_tot")}: ${fmt(t)}${u?tt("o_plus"):""}\n${tt("o_nm")}: ${$("#nm").value||"-"}\n${tt("o_ph")}: ${$("#ph").value||"-"}\n${tt("o_ad")}: ${$("#ad").value||"-"}\n${tt("o_nt")}: ${$("#nt").value||"-"}`),"_blank");
+ window.open(wa(`${tt("o_new")}\n${L}\n\n${tt("o_tot")}: ${fmt(t)}${u?tt("o_plus"):""}\n${tt("o_nm")}: ${$("#nm").value||"-"}\n${tt("o_ph")}: ${$("#ph").value||"-"}\n${tt("o_city")}: ${city}\n${tt("o_ad")}: ${$("#ad").value||"-"}\n${tt("o_nt")}: ${$("#nt").value||"-"}${stale.length?`\n\n${tt("availTag")}: ${stale.map(l=>pn(PRODUCTS.find(x=>x.id===l.id))).join(" / ")}`:""}`),"_blank");
 }
 applyL();save();
 </script>

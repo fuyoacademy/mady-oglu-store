@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جدول توفّر الأصناف — ماضي أوغلو</title>
+<style>
+:root{--green:#063f25;--gold:#f2b705;--ok:#0d6b3f;--ask:#a85f00}
+*{box-sizing:border-box}
+body{margin:0;background:#fbf8f1;color:#221c12;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{background:var(--green);color:#fff;padding:16px}
+header h1{margin:0;font-size:18px}
+header p{margin:6px 0 0;font-size:13px;opacity:.85}
+main{max-width:900px;margin:0 auto;padding:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.bar button{border:1px solid #d8cfba;background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.bar button.on{background:var(--green);color:#fff;border-color:var(--green)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px #0001}
+th,td{padding:10px 12px;text-align:right;font-size:13px;border-bottom:1px solid #eee7d8}
+th{background:#f4efe2;font-weight:700}
+tr.stale td{background:#fff6e6}
+.chip{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.chip.ok{background:#e7f5ec;color:var(--ok)}
+.chip.ask{background:#fdeccd;color:var(--ask)}
+.count{font-size:13px;margin:0 0 10px}
+a.back{color:var(--green);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>جدول توفّر الأصناف</h1>
+  <p>صنف / مدينة / طريقة التسليم / آخر تأكيد — والتأكيد الأقدم من <span id="win">14</span> يومًا يبقى «اسأل عن التوفّر» بدل وعد بالشحن. الصفحة دي مصدر قائمة مراجعة الإعلانات.</p>
+</header>
+<main>
+  <div class="bar" id="bar"></div>
+  <p class="count" id="count"></p>
+  <table>
+    <thead><tr><th>الصنف</th><th>المدينة</th><th>طريقة التسليم</th><th>آخر تأكيد</th><th>الحالة</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p style="margin-top:14px"><a class="back" href="./">← رجوع للمتجر</a></p>
+</main>
+<script src="avail.js"></script>
+<script>
+document.getElementById('win').textContent = AVAIL_FRESH_DAYS;
+let cityFilter = 'الكل';
+function render() {
+  const cities = ['الكل'].concat(CITIES);
+  document.getElementById('bar').innerHTML = cities.map((c) => `<button class="${c === cityFilter ? 'on' : ''}" data-c="${c}">${c}</button>`).join('');
+  document.querySelectorAll('#bar button').forEach((b) => { b.onclick = () => { cityFilter = b.dataset.c; render(); }; });
+  const rows = AVAIL.filter((r) => cityFilter === 'الكل' || r.city === cityFilter)
+    .map((r) => ({ r, st: availStatus(r.item, r.city) }))
+    .sort((a, b) => a.r.city.localeCompare(b.r.city, 'ar') || a.r.item.localeCompare(b.r.item));
+  document.getElementById('rows').innerHTML = rows.map(({ r, st }) => {
+    const name = (AVAIL_PRODUCT_NAMES[r.item] || { ar: r.item }).ar;
+    const method = (DELIVERY_METHODS[r.method] || { ar: r.method }).ar;
+    const ok = st.state === 'ok';
+    const age = Number.isFinite(st.days) ? `${st.days} يوم` : '—';
+    return `<tr class="${ok ? '' : 'stale'}"><td>${name}</td><td>${r.city}</td><td>${method}</td><td>${r.confirmedAt} <small>(${age})</small></td><td><span class="chip ${ok ? 'ok' : 'ask'}">${ok ? 'متوفر' : 'اسأل عن التوفّر'}</span></td></tr>`;
+  }).join('');
+  const stale = rows.filter((x) => x.st.state !== 'ok').length;
+  document.getElementById('count').textContent = `${rows.length} صف — ${stale} محتاج تأكيد جديد`;
+}
+render();
+</script>
+</body>
+</html>
