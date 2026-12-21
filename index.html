@@ -45,6 +45,7 @@ select{padding:7px;border:1px solid #e0d9c4;border-radius:10px;background:#fff;f
 .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:6px;padding-top:4px}
 .price{font-weight:800;font-size:17px}.ask{font-size:12px;color:#7a6a1a;font-weight:600}
 .add{white-space:nowrap;padding:0 10px;height:34px;border-radius:10px;border:0;background:var(--g);color:#fff;font-size:18px;cursor:pointer}
+.shr{flex:0 0 auto;width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--g);background:transparent;color:var(--g);font-size:16px;line-height:1;cursor:pointer}
 .trust{margin:18px 12px 0;background:#fff;border-radius:16px;box-shadow:0 2px 10px #0001;display:grid;grid-template-columns:repeat(3,1fr);padding:12px 4px}
 .trust div{text-align:center;font-size:12px;padding:0 4px;border-inline-start:1px solid #eee}.trust div:first-child{border:0}.trust b{display:block;font-size:13px;margin-bottom:2px}
 .offer{margin:14px 12px 0;background:linear-gradient(90deg,#063f25,#0d5233);border-radius:18px;display:flex;align-items:center;overflow:hidden;color:#fff}
@@ -193,12 +194,14 @@ function render(){
  PRODUCTS.forEach(p=>{if($("#s-"+p.id))pr(p.id)})
 }
 function card(p){const keys=Object.keys(p.sizes);
- return `<div class="card"><img src="${IM[p.img]}" alt="${pn(p)}" loading="lazy" decoding="async"><div class="info"><b>${pn(p)}</b>
+ return `<div class="card" id="c-${p.id}"><img src="${IM[p.img]}" alt="${pn(p)}" loading="lazy" decoding="async"><div class="info"><b>${pn(p)}</b>
  ${keys.length>1?`<select id="s-${p.id}" onchange="pr('${p.id}')">${keys.map(k=>`<option value="${k}">${sn(k)}</option>`).join("")}</select>`:`<small>${sn(keys[0])}</small><select id="s-${p.id}" style="display:none"><option value="${keys[0]}">${keys[0]}</option></select>`}
  ${(()=>{const a=availTxt(p.id);return `<div class="avail ${a.cls}" data-avail="${p.id}">${a.txt}${a.sub?`<small>${a.sub}</small>`:""}${a.cls==="ask"?`<button type="button" class="avail-ask" onclick="event.stopPropagation();askAvail('${p.id}')">${tt("availAskBtn")}</button>`:""}</div>`})()}
- <div class="row"><div id="p-${p.id}"></div><button class="add" onclick="add('${p.id}',this)">${tt("add")}</button></div></div></div>`}
+ <div class="row"><div id="p-${p.id}"></div><button class="add" onclick="add('${p.id}',this)">${tt("add")}</button>
+ <button class="shr" type="button" title="مشاركة / Share / Paylaş" aria-label="مشاركة / Share / Paylaş" onclick="event.stopPropagation();share('${p.id}')">↗</button></div></div></div>`}
 function pr(id){const p=PRODUCTS.find(x=>x.id===id);const v=p.sizes[$("#s-"+id).value];$("#p-"+id).innerHTML=v?`<span class="price">${fmt(v)}</span>`:`<span class="ask">${tt("ask")}</span>`}
 function save(){localStorage.setItem("mady_cart",JSON.stringify(cart));$("#cc").textContent=cart.reduce((a,b)=>a+b.q,0)}
+function share(id){const p=PRODUCTS.find(x=>x.id===id);const k=Object.keys(p.sizes)[0];const v=p.sizes[k];const u=location.origin+location.pathname+"#c-"+id;const t=tt("tag")+" — "+pn(p)+(v?" — "+fmt(v):" — "+tt("ask"))+"\n"+u;window.open(wa(t),"_blank")}
 function add(id,b){const s=$("#s-"+id).value,k=id+"|"+s,l=cart.find(x=>x.k===k);if(l)l.q++;else cart.push({k,id,s,q:1});save();b.textContent="✓";setTimeout(()=>b.textContent=tt("add"),700)}
 function chg(k,d){const l=cart.find(x=>x.k===k);l.q+=d;if(l.q<=0)cart=cart.filter(x=>x.k!==k);save();drawCart()}
 const val=l=>PRODUCTS.find(p=>p.id===l.id).sizes[l.s];
