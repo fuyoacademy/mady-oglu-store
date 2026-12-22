@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>ماضي أوغلو — لوحة ترتيب المنتجات</title>
+<style>
+:root{--bg:#0f172a;--card:#16233c;--line:#2a3b5c;--txt:#eef3ff;--mut:#9db0cf;--g:#0f7a4d;--gold:#f2b544;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0d1830;color:var(--txt)}
+button{cursor:pointer}button.primary{background:var(--g);border-color:var(--g);font-weight:800}
+button.warn{background:var(--red);border-color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+.pos{color:var(--mut);width:34px}.tag{font-size:11px;border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+.tag.season{background:#f2b54433;color:var(--gold)}.tag.sold{background:#b91c1c33;color:#fca5a5}.tag.pin{background:#0f7a4d33;color:#6ee7b7}
+pre{white-space:pre-wrap;word-break:break-word;background:#0a1224;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;max-height:280px;overflow:auto;direction:ltr;text-align:left}
+.muted{color:var(--mut);font-size:12.5px;line-height:1.7}
+.note{background:#f2b54418;border:1px solid #f2b54455;border-radius:12px;padding:10px;font-size:12.5px;color:#ffe6ab;margin-top:10px}
+</style></head><body>
+<h1>لوحة ترتيب المنتجات — ماضي أوغلو</h1>
+<div class="sub">ترتيب العرض للواجهة: المثبّت يدويًا أولًا، ثم منتجات الموسم النشِط المتوفرة، ثم المتوفر، والنافد آخر القائمة. مفيش صنف بيتحذف وبياناته ما بتتغيرش.</div>
+
+<div class="card">
+  <div class="row">
+    <label>الموسم النشِط:
+      <select id="season">
+        <option value="">بدون موسم</option>
+        <option value="ramadan">رمضان</option>
+      </select>
+    </label>
+    <button id="copy" class="primary">انسخ JSON</button>
+    <button id="download">نزّل order.json</button>
+    <button id="reset">رجّع الافتراضي</button>
+    <span class="muted" id="status"></span>
+  </div>
+  <div class="note">الخطوة الأخيرة للنشر: انسخ الـJSON واحفظه في الريبو في الملف <b>data/order.json</b>. الواجهة بتقرأ الملف ده عند الفتح.</div>
+</div>
+
+<div class="card">
+  <table><thead><tr><th class="pos">#</th><th>الصنف</th><th>ترتيب</th><th>تثبيت</th><th>التوفّر</th><th>الموسم</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+
+<div class="card">
+  <b>معاينة ترتيب الواجهة</b>
+  <ol id="preview" class="muted"></ol>
+</div>
+
+<div class="card">
+  <b>data/order.json</b>
+  <pre id="json" dir="ltr"></pre>
+</div>
+
+<script src="order.js"></script>
+<script src="products.js"></script>
+<script>
+const PRODUCTS = window.PRODUCTS || [];
+const KEY = 'mady_order_draft';
+let cfg = load();
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch(e){}
+  return { season:'', pinned:[], order:[], sold_out:[], seasons:{} };
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(cfg)); render(); }
+function move(id, dir){
+  const ids = orderedIds();
+  const i = ids.indexOf(id); const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  const t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+  cfg.order = ids; save();
+}
+function orderedIds(){
+  const list = window.StoreOrder.applyOrder(PRODUCTS, cfg).map(x => x.product.id);
+  cfg.order = list;
+  return list.slice();
+}
+function togglePin(id){
+  cfg.pinned = cfg.pinned.includes(id) ? cfg.pinned.filter(x => x !== id) : cfg.pinned.concat([id]);
+  save();
+}
+function toggleSold(id){
+  cfg.sold_out = cfg.sold_out.includes(id) ? cfg.sold_out.filter(x => x !== id) : cfg.sold_out.concat([id]);
+  if (cfg.sold_out.includes(id)) cfg.pinned = cfg.pinned.filter(x => x !== id);
+  save();
+}
+function toggleSeason(id){
+  const on = String(cfg.seasons[id] || '') === 'ramadan';
+  if (on) delete cfg.seasons[id]; else cfg.seasons[id] = 'ramadan';
+  save();
+}
+function render(){
+  if (!cfg.order || !cfg.order.length) cfg.order = PRODUCTS.map(p => p.id);
+  const decorated = window.StoreOrder.applyOrder(PRODUCTS, cfg);
+  document.getElementById('season').value = cfg.season || '';
+  document.getElementById('rows').innerHTML = decorated.map((x, i) => {
+    const p = x.product;
+    return `<tr><td class="pos">${i + 1}</td>
+      <td>${p.name}${cfg.pinned.includes(p.id) ? '<span class="tag pin">مثبّت</span>' : ''}${x.soldOut ? '<span class="tag sold">نافد</span>' : ''}${x.inSeason ? '<span class="tag season">رمضان</span>' : ''}</td>
+      <td><button data-up="${p.id}">▲</button> <button data-down="${p.id}">▼</button></td>
+      <td><button data-pin="${p.id}">${cfg.pinned.includes(p.id) ? 'إلغاء التثبيت' : 'ثبّت'}</button></td>
+      <td><button data-sold="${p.id}" class="${x.soldOut ? 'warn' : ''}">${x.soldOut ? 'رجّعه متوفر' : 'نافد'}</button></td>
+      <td><button data-season="${p.id}">${x.inSeason ? 'شيل من رمضان' : 'رمضان'}</button></td></tr>`;
+  }).join('');
+  document.getElementById('preview').innerHTML = decorated.map(x => `<li>${x.product.name}${x.soldOut ? ' — نافد' : ''}${x.inSeason ? ' — رمضان' : ''}</li>`).join('');
+  const problems = window.StoreOrder.validate(cfg, PRODUCTS);
+  document.getElementById('json').textContent = JSON.stringify(cfg, null, 2);
+  document.getElementById('status').textContent = problems.length ? 'تنبيه: ' + problems.join(' · ') : 'الإعدادات سليمة';
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => move(b.dataset.up, -1));
+  document.querySelectorAll('[data-down]').forEach(b => b.onclick = () => move(b.dataset.down, 1));
+  document.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => togglePin(b.dataset.pin));
+  document.querySelectorAll('[data-sold]').forEach(b => b.onclick = () => toggleSold(b.dataset.sold));
+  document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => toggleSeason(b.dataset.season));
+}
+document.getElementById('season').onchange = e => { cfg.season = e.target.value; save(); };
+document.getElementById('copy').onclick = async () => {
+  const txt = JSON.stringify(cfg, null, 2);
+  try { await navigator.clipboard.writeText(txt); document.getElementById('status').textContent = 'اتنسخ — احفظه في data/order.json'; }
+  catch (e) { document.getElementById('status').textContent = 'تعذّر النسخ — انسخه من الصندوق تحت'; }
+};
+document.getElementById('download').onclick = () => {
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'order.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+document.getElementById('reset').onclick = () => {
+  if (!confirm('ترجع لكل الإعدادات للافتراضي (بدون موسم، بدون تثبيت، بدون نافد)؟')) return;
+  cfg = { season:'', pinned:[], order:[], sold_out:[], seasons:{} };
+  save();
+};
+render();
+</script></body></html>

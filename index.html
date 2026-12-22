@@ -45,6 +45,9 @@ select{padding:7px;border:1px solid #e0d9c4;border-radius:10px;background:#fff;f
 .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:6px;padding-top:4px}
 .price{font-weight:800;font-size:17px}.ask{font-size:12px;color:#7a6a1a;font-weight:600}
 .add{white-space:nowrap;padding:0 10px;height:34px;border-radius:10px;border:0;background:var(--g);color:#fff;font-size:18px;cursor:pointer}
+.soldbadge{display:inline-block;background:#b91c1c;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;vertical-align:middle}
+.card.soldout img{filter:grayscale(.6);opacity:.75}
+.add[disabled]{opacity:.55;cursor:not-allowed}
 .shr{flex:0 0 auto;width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--g);background:transparent;color:var(--g);font-size:16px;line-height:1;cursor:pointer}
 .trust{margin:18px 12px 0;background:#fff;border-radius:16px;box-shadow:0 2px 10px #0001;display:grid;grid-template-columns:repeat(3,1fr);padding:12px 4px}
 .trust div{text-align:center;font-size:12px;padding:0 4px;border-inline-start:1px solid #eee}.trust div:first-child{border:0}.trust b{display:block;font-size:13px;margin-bottom:2px}
@@ -130,6 +133,8 @@ footer{margin:26px 14px;font-size:13px;color:#5b6b60;line-height:1.9;text-align:
 </div>
 
 <script src="avail.js"></script>
+<script src="order.js"></script>
+<script src="products.js"></script>
 <script>
 /* ===== إعدادات سهلة التعديل ===== */
 const STORE_AR="ماضي أوغلو للمواد الغذائية";
@@ -137,23 +142,11 @@ const WHATSAPP="905519955645";
 /* sizes: الحجم: السعر بالليرة، null = السعر عند الطلب */
 const IM={"p-ghee.jpg": "img/p-ghee.webp", "p-molo.jpg": "img/p-molo.webp", "cat-dates.jpg": "img/cat-dates.webp", "p-cocktail.jpg": "img/p-cocktail.webp", "p-guava.jpg": "img/p-guava.webp", "cat-ghee.jpg": "img/cat-ghee.webp", "p-safawi.jpg": "img/p-safawi.webp", "p-sukkari.jpg": "img/p-sukkari.webp", "p-mango.jpg": "img/p-mango.webp", "cat-juice.jpg": "img/cat-juice.webp", "p-khudri.jpg": "img/p-khudri.webp", "p-ajwa.jpg": "img/p-ajwa.webp", "p-medjool.jpg": "img/p-medjool.webp", "p-sagai.jpg": "img/p-sagai.webp", "cat-molo.jpg": "img/cat-molo.webp", "p-mabroom.jpg": "img/p-mabroom.webp"};
 const CATS=[{k:"التمور",img:"cat-dates.jpg"},{k:"ملوخية السلطان",img:"cat-molo.jpg"},{k:"السمن",img:"cat-ghee.jpg"},{k:"العصائر",img:"cat-juice.jpg"}];
-const PRODUCTS=[
- {id:"sukkari",cat:"التمور",img:"p-sukkari.jpg",name:"سكري مفتل",sizes:{"3 كجم":1275}},
- {id:"safawi",cat:"التمور",img:"p-safawi.jpg",name:"صفاوي فاخر",sizes:{"3 كجم":1650}},
- {id:"ajwa",cat:"التمور",img:"p-ajwa.jpg",name:"عجوة فاخر",sizes:{"3 كجم":1850}},
- {id:"sagai",cat:"التمور",img:"p-sagai.jpg",name:"صقعي رطب",sizes:{"3 كجم":null}},
- {id:"khudri",cat:"التمور",img:"p-khudri.jpg",name:"خضري",sizes:{"3 كجم":null}},
- {id:"medjool",cat:"التمور",img:"p-medjool.jpg",name:"مجدول المدينة",sizes:{"3 كجم":null}},
- {id:"mabroom",cat:"التمور",img:"p-mabroom.jpg",name:"مبروم",sizes:{"3 كجم":null}},
- {id:"molo",cat:"ملوخية السلطان",img:"p-molo.jpg",name:"ملوخية السلطان الناشفة",sizes:{"حسب المتاح":null}},
- {id:"ghee",cat:"السمن",img:"p-ghee.jpg",name:"سمنة حبيبة",sizes:{"حسب المتاح":null}},
- {id:"mango",cat:"العصائر",img:"p-mango.jpg",name:"عصير مانجو لانوفا",sizes:{"عبوة":null}},
- {id:"guava",cat:"العصائر",img:"p-guava.jpg",name:"عصير جوافة لانوفا",sizes:{"عبوة":null}},
- {id:"cocktail",cat:"العصائر",img:"p-cocktail.jpg",name:"عصير كوكتيل فواكه لانوفا",sizes:{"عبوة":null}}
-];
+const PRODUCTS = window.PRODUCTS || [];
 /* ================================== */
 const $=s=>document.querySelector(s);
 let cat="الكل", cart=JSON.parse(localStorage.getItem("mady_cart")||"[]");
+let ORDER_CFG={};  // ترتيب العرض: بيتحمّل من data/order.json (بيخرجه لوحة الترتيب admin.html)
 let city=localStorage.getItem("mady_city")||CITIES[0];
 function setCity(c){city=c;localStorage.setItem("mady_city",c);render();drawCart()}
 const methodLabel=m=>{const x=DELIVERY_METHODS[m];return x?(x[lang]||x.ar):""};
@@ -184,20 +177,25 @@ function applyL(){
  $("#fn").textContent=tt("tag");
  $("#wafab").href=wa(tt("hi"));$("#cta").href=wa(tt("hi2"));
  cats();render();drawCart();
+ // ترتيب العرض بيتحمّل بعد أول رسم، ولو الملف مش موجود نكمل بالترتيب الأصلي
+ fetch('data/order.json?v='+(window.__v||''),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{if(cfg&&typeof cfg==='object'){ORDER_CFG=cfg;render();}}).catch(()=>{});
 }
 function setL(l){lang=l;localStorage.setItem("mady_lang",l);applyL()}
 function cats(){$("#cats").innerHTML=`<button class="${cat==="الكل"?"on":""}" onclick="cat='الكل';cats();render()"><span class="all">▦</span>${tt("all")}</button>`+CATS.map(c=>`<button class="${c.k===cat?"on":""}" onclick="cat='${c.k}';cats();render()"><img src="${IM[c.img]}" alt="" loading="lazy" decoding="async">${cn(c.k)}</button>`).join("")}
 function render(){
- const q=$("#q").value.trim();const items=PRODUCTS.filter(p=>(cat==="الكل"||p.cat===cat)&&(!q||(pn(p).includes(q)||p.name.includes(q))));
- const groups=[...new Set(items.map(p=>p.cat))];
- $("#list").innerHTML=items.length?groups.map(g=>`<h2>${cn(g)}<small>${items.filter(p=>p.cat===g).length} ${tt("items")}</small></h2><div class="grid">`+items.filter(p=>p.cat===g).map(card).join("")+`</div>`).join(""):`<div class="empty">${tt("none")}</div>`;
+ const q=$("#q").value.trim();
+ // الترتيب: المثبّت، ثم موسم رمضان المتوفر، ثم المتوفر، والنافد آخر القائمة — بدون حذف أي صنف
+ const ordered=(window.StoreOrder?StoreOrder.applyOrder(PRODUCTS,ORDER_CFG):PRODUCTS.map(p=>({product:p,soldOut:false,inSeason:false})));
+ const items=ordered.filter(x=>(cat==="الكل"||x.product.cat===cat)&&(!q||(pn(x.product).includes(q)||x.product.name.includes(q))));
+ const groups=[...new Set(items.map(x=>x.product.cat))];
+ $("#list").innerHTML=items.length?groups.map(g=>{const inG=items.filter(x=>x.product.cat===g);return `<h2>${cn(g)}<small>${inG.length} ${tt("items")}</small></h2><div class="grid">`+inG.map(x=>card(x.product,x.soldOut)).join("")+`</div>`}).join(""):`<div class="empty">${tt("none")}</div>`;
  PRODUCTS.forEach(p=>{if($("#s-"+p.id))pr(p.id)})
 }
-function card(p){const keys=Object.keys(p.sizes);
- return `<div class="card" id="c-${p.id}"><img src="${IM[p.img]}" alt="${pn(p)}" loading="lazy" decoding="async"><div class="info"><b>${pn(p)}</b>
+function card(p,soldOut){const keys=Object.keys(p.sizes);
+ return `<div class="card${soldOut?" soldout":""}" id="c-${p.id}"><img src="${IM[p.img]}" alt="${pn(p)}" loading="lazy" decoding="async"><div class="info"><b>${pn(p)}</b>${soldOut?' <span class="soldbadge">نافد</span>':''}
  ${keys.length>1?`<select id="s-${p.id}" onchange="pr('${p.id}')">${keys.map(k=>`<option value="${k}">${sn(k)}</option>`).join("")}</select>`:`<small>${sn(keys[0])}</small><select id="s-${p.id}" style="display:none"><option value="${keys[0]}">${keys[0]}</option></select>`}
  ${(()=>{const a=availTxt(p.id);return `<div class="avail ${a.cls}" data-avail="${p.id}">${a.txt}${a.sub?`<small>${a.sub}</small>`:""}${a.cls==="ask"?`<button type="button" class="avail-ask" onclick="event.stopPropagation();askAvail('${p.id}')">${tt("availAskBtn")}</button>`:""}</div>`})()}
- <div class="row"><div id="p-${p.id}"></div><button class="add" onclick="add('${p.id}',this)">${tt("add")}</button>
+ <div class="row"><div id="p-${p.id}"></div><button class="add" ${soldOut?'disabled title="نافد حاليًا — اسأل عن التوفّر"':''} onclick="add('${p.id}',this)">${soldOut?'نافد':tt("add")}</button>
  <button class="shr" type="button" title="مشاركة / Share / Paylaş" aria-label="مشاركة / Share / Paylaş" onclick="event.stopPropagation();share('${p.id}')">↗</button></div></div></div>`}
 function pr(id){const p=PRODUCTS.find(x=>x.id===id);const v=p.sizes[$("#s-"+id).value];$("#p-"+id).innerHTML=v?`<span class="price">${fmt(v)}</span>`:`<span class="ask">${tt("ask")}</span>`}
 function save(){localStorage.setItem("mady_cart",JSON.stringify(cart));$("#cc").textContent=cart.reduce((a,b)=>a+b.q,0)}
