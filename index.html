@@ -135,6 +135,7 @@ footer{margin:26px 14px;font-size:13px;color:#5b6b60;line-height:1.9;text-align:
 <script src="avail.js"></script>
 <script src="order.js"></script>
 <script src="search.js"></script>
+<script src="schema.js"></script>
 <script src="products.js"></script>
 <script>
 /* ===== إعدادات سهلة التعديل ===== */
@@ -177,9 +178,20 @@ function applyL(){
  [...$("#lg").children].forEach((b,i)=>b.classList.toggle("on",["ar","en","tr"][i]===lang));
  $("#fn").textContent=tt("tag");
  $("#wafab").href=wa(tt("hi"));$("#cta").href=wa(tt("hi2"));
- cats();render();drawCart();
+ cats();render();drawCart();injectSchema();
  // ترتيب العرض بيتحمّل بعد أول رسم، ولو الملف مش موجود نكمل بالترتيب الأصلي
  fetch('data/order.json?v='+(window.__v||''),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{if(cfg&&typeof cfg==='object'){ORDER_CFG=cfg;render();}}).catch(()=>{});
+}
+/* بيانات منظّمة لجوجل: منتجات وأسعار حقيقية بس (من غير offers لو السعر عند الطلب) */
+function injectSchema(){
+  if(!window.StoreSchema) return;
+  try{
+    const base=location.origin+location.pathname.replace(/[^/]*$/,'');
+    const ld=StoreSchema.buildLd(PRODUCTS,{base,currency:'TRY',phone:'+'+WHATSAPP,storeName:STORE_AR,
+      imageOf:p=>IM[p.img],nameOf:p=>p.name,areaServed:'TR'});
+    document.querySelectorAll('script[data-store-ld]').forEach(e=>e.remove());
+    ld.forEach(o=>{const sc=document.createElement('script');sc.type='application/ld+json';sc.dataset.storeLd='1';sc.textContent=JSON.stringify(o);document.head.appendChild(sc);});
+  }catch(e){}
 }
 function setL(l){lang=l;localStorage.setItem("mady_lang",l);applyL()}
 function cats(){$("#cats").innerHTML=`<button class="${cat==="الكل"?"on":""}" onclick="cat='الكل';cats();render()"><span class="all">▦</span>${tt("all")}</button>`+CATS.map(c=>`<button class="${c.k===cat?"on":""}" onclick="cat='${c.k}';cats();render()"><img src="${IM[c.img]}" alt="" loading="lazy" decoding="async">${cn(c.k)}</button>`).join("")}
